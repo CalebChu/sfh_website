@@ -10,7 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.0/ref/settings/
 """
 
-import os 
+import os
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -30,7 +30,7 @@ SECRET_KEY = os.environ['DJANGO_SECRET_KEY']
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['www.sfhahs.org', 'sfhahs.org']
 
 
 # Application definition
@@ -92,11 +92,21 @@ WSGI_APPLICATION = 'sfh_website.wsgi.application'
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.postgresql',
+        'ENGINE': 'django.db.backends.mysql',
         'OPTIONS': {
-            'service': 'sfhdb_service',
-            'passfile': '.pgpass',
+            'init_command': "SET sql_mode='STRICT_TRANS_TABLES'"
         },
+        'NAME': os.environ['DB_NAME'],
+        'USER': os.environ['DB_USER'],
+        'PASSWORD': os.environ['DB_PASSWORD'],
+        'HOST': os.environ['DB_HOST'],
+        'PORT': '3306',
+
+        # 'ENGINE': 'django.db.backends.postgresql',
+        # 'OPTIONS': {
+        #     'service': 'sfhdb_service',
+        #     'passfile': '.pgpass',
+        # },
         # 'HOST': os.environ['DB_HOST'],
         # 'USER': os.environ['DB_USER'],
         # 'NAME': os.environ['DB_NAME'],
