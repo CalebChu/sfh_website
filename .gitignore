@@ -1,2 +1,8 @@
 .pgpass
-sfh_website/.env
+.env
+.env.*
+!.env.example
+.venv/
+db.sqlite3
+__pycache__/
+*.py[cod]

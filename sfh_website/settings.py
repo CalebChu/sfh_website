@@ -11,24 +11,30 @@ https://docs.djangoproject.com/en/5.0/ref/settings/
 """
 
 import os
-from dotenv import load_dotenv
-
-load_dotenv()
-
 from pathlib import Path
+
+from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BASE_DIR / '.env', interpolate=False)
+
+
+def required_env(name):
+    value = os.environ.get(name)
+    if not value or not value.strip():
+        raise RuntimeError(f"Missing required environment variable: {name}")
+    return value
 
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-=b7odr9m==#szveja)#vy_nm*htch5n48u8e9-pbvq$bwcqj4c'
+SECRET_KEY = required_env('DJANGO_SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get('DJANGO_DEBUG', '').lower() == 'true'
 
 ALLOWED_HOSTS = ['www.sfhahs.org', 'sfhahs.org']
 
@@ -96,22 +102,11 @@ DATABASES = {
         'OPTIONS': {
             'init_command': "SET sql_mode='STRICT_TRANS_TABLES'"
         },
-        'NAME': 'cchu$default',
-        'USER': 'cchu',
-        'PASSWORD': '4oCpYdiH8Vj5',
-        'HOST': 'cchu.mysql.pythonanywhere-services.com',
-        'PORT': '3306',
-
-        # 'ENGINE': 'django.db.backends.postgresql',
-        # 'OPTIONS': {
-        #     'service': 'sfhdb_service',
-        #     'passfile': '.pgpass',
-        # },
-        # 'HOST': '127.0.0.1',
-        # 'USER': 'postgres',
-        # 'NAME': 'sfh',
-        # 'PORT': '5432',
-        # 'PASSWORD': 'AA*5UV6W@NCy',
+        'NAME': required_env('DB_NAME'),
+        'USER': required_env('DB_USER'),
+        'PASSWORD': required_env('DB_PASSWORD'),
+        'HOST': required_env('DB_HOST'),
+        'PORT': os.environ.get('DB_PORT') or '3306',
     }
 }
 

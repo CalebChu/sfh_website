@@ -68,11 +68,19 @@ Then install dependencies:
 python -m pip install -r requirements.txt
 ```
 
-### 2. Configure a local database and hostnames
+### 2. Configure local settings
 
-**Before running migrations, replace the database configuration in your local copy of `sfh_website/settings.py`.** The checked-in configuration points to a hosted MySQL database. Use a separate development database.
+Copy `.env.example` to `.env` beside `manage.py`. Keep this file private. Environment variables set by the host take precedence over the file.
 
-For a simple local setup, replace the entire `DATABASES` assignment with:
+Generate a new development key and paste the output into `DJANGO_SECRET_KEY` in `.env`:
+
+```bash
+python -c "import secrets; print(secrets.token_urlsafe(64))"
+```
+
+For MySQL, fill in `DB_NAME`, `DB_USER`, `DB_PASSWORD`, and `DB_HOST` for a separate development database. `DB_PORT` defaults to 3306. Install a compatible driver such as `mysqlclient`, which is not included in `requirements.txt`.
+
+For SQLite development, you can leave the database variables blank and replace the entire `DATABASES` assignment in your local copy of `sfh_website/settings.py` with:
 
 ```python
 DATABASES = {
@@ -83,19 +91,11 @@ DATABASES = {
 }
 ```
 
-Also set local hostnames:
+For local development, set `DJANGO_DEBUG=true` in `.env` and change the allowed hosts in your local settings:
 
 ```python
 ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
 ```
-
-Keep `DEBUG = True` only for local development. Use a separate development secret key.
-
-If you use MySQL instead, configure your own database credentials and install a compatible driver such as `mysqlclient`; it is not included in `requirements.txt`.
-
-Settings call `load_dotenv()`, but the database credentials and Django secret key are currently hardcoded. Adding a `.env` file alone does not override those values.
-
-Keep local credentials, `.venv/`, and `db.sqlite3` out of commits. The current `.gitignore` does not cover all of these.
 
 ### 3. Initialize and run
 
@@ -163,8 +163,8 @@ The app test files currently contain placeholders or commented-out tests, so the
 
 The checked-in settings require changes before production use:
 
-- Rotate exposed credentials and move secrets and database configuration out of source control.
-- Disable `DEBUG`, configure the deployment's allowed hosts, and review HTTPS/session security settings.
+- Rotate any previously exposed database password and Django secret key. Configure the new values and database settings in the hosting environment before restarting the application.
+- Leave `DJANGO_DEBUG` unset or set it to `false`, configure the deployment's allowed hosts, and review HTTPS/session security settings.
 - Configure the Google client and callback URL for the deployment domain.
 - Configure persistent upload storage and media serving. `MEDIA_ROOT` and `MEDIA_URL` are currently empty.
 - Collect static assets with `python manage.py collectstatic` and configure the host to serve `STATIC_ROOT`.
